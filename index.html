@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matematika Nusantara Cilacap</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Plus Jakarta Sans', sans-serif; 
+            background-attachment: fixed;
+            background-size: cover;
+            background-position: center;
+        }
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+        .sidebar-item-active {
+            background: linear-gradient(to right, rgba(79, 70, 229, 0.1), transparent);
+            border-left: 4px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 600;
+        }
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col transition-all duration-700" id="bodyBg">
+
+    <div id="mobileOverlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity"></div>
+
+    <!-- Navbar -->
+    <nav class="glass-morphism sticky top-0 z-50 border-b border-gray-200">
+        <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-20 items-center">
+                <div class="flex items-center gap-3">
+                    <button onclick="toggleMobileMenu()" class="md:hidden p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+                        </svg>
+                    </button>
+                    
+                    <div class="flex items-center gap-3">
+                        <!-- Logo Container with Fallback Logic -->
+                        <div class="h-12 w-12 flex items-center justify-center bg-white rounded-xl shadow-sm overflow-hidden p-1 border border-gray-100">
+                            <img id="webLogo" src="" alt="Logo" class="h-full w-full object-contain hidden" onerror="handleLogoError()">
+                            <div id="logoIcon" class="bg-indigo-600 w-full h-full flex items-center justify-center rounded-lg text-white">
+                                <span class="font-bold text-lg">MN</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-col">
+                            <span id="siteTitle" class="text-lg font-bold text-gray-900 block leading-tight">Matematika Nusantara</span>
+                            <span id="siteSubTitle" class="text-[10px] text-indigo-600 uppercase tracking-widest font-bold block">Kabupaten Cilacap</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex-1 max-w-lg mx-8 hidden md:block">
+                    <div class="relative">
+                        <input type="text" id="searchInput" placeholder="Cari materi atau arsip..." 
+                            class="w-full bg-white/50 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 py-2.5 pl-10 pr-4 rounded-xl text-sm transition-all outline-none shadow-sm">
+                        <div class="absolute left-3 top-3 text-gray-400">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="fetchData()" class="flex items-center gap-2 px-4 py-2 bg-indigo-600 text-white text-sm font-semibold rounded-xl hover:bg-indigo-700 transition-all shadow-md shadow-indigo-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                        </svg>
+                        <span class="hidden sm:inline">Sinkron Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex flex-1 overflow-hidden max-w-[1600px] mx-auto w-full relative">
+        <aside id="sidebar" class="fixed inset-y-0 left-0 transform -translate-x-full md:relative md:translate-x-0 w-72 transition-transform duration-300 ease-in-out z-[70] md:z-auto p-6 flex flex-col h-[calc(100vh-80px)] md:h-auto">
+            <div class="glass-morphism rounded-2xl flex-1 flex flex-col overflow-hidden shadow-xl md:shadow-sm border border-white/50">
+                <div class="p-5 border-b border-gray-100 flex justify-between items-center bg-white/40">
+                    <h2 class="text-xs font-black text-gray-400 uppercase tracking-widest">Daftar Menu</h2>
+                    <button onclick="toggleMobileMenu()" class="md:hidden text-gray-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+                </div>
+                <nav id="sidebarMenu" class="flex-1 overflow-y-auto p-3 space-y-1">
+                    <div id="sidebarLoader" class="animate-pulse space-y-3 p-2">
+                        <div class="h-10 bg-gray-200/50 rounded-lg"></div>
+                        <div class="h-10 bg-gray-200/50 rounded-lg"></div>
+                    </div>
+                </nav>
+            </div>
+        </aside>
+
+        <main class="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 lg:pl-0 w-full">
+            <div class="md:hidden mb-4 relative">
+                <input type="text" id="searchInputMobile" placeholder="Cari materi..." 
+                    class="w-full bg-white/80 border border-gray-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 py-3 pl-10 pr-4 rounded-xl text-sm transition-all outline-none shadow-sm">
+                <div class="absolute left-3 top-3.5 text-gray-400">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+                </div>
+            </div>
+
+            <div class="glass-morphism rounded-3xl p-6 sm:p-8 min-h-full shadow-sm border border-white/50">
+                <div class="mb-10">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="h-1.5 w-10 bg-indigo-600 rounded-full"></span>
+                        <span id="breadcrumb" class="text-[10px] font-bold text-indigo-600 uppercase tracking-[0.2em]">Kategori Aktif</span>
+                    </div>
+                    <h1 id="currentSheetTitle" class="text-3xl font-extrabold text-gray-900 tracking-tight">Menghubungkan...</h1>
+                    <p id="dataStats" class="text-sm text-gray-500 mt-2 font-medium">Database Matematika Nusantara Cilacap</p>
+                </div>
+
+                <div id="loading" class="flex flex-col items-center justify-center py-24">
+                    <div class="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-indigo-600 mb-4"></div>
+                    <p class="text-gray-400 text-sm animate-pulse font-medium">Memuat data dari Google Sheets...</p>
+                </div>
+
+                <div id="dataGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+
+                <div id="emptyState" class="hidden text-center py-24">
+                    <div class="bg-gray-50 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-10 w-10 text-gray-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0v5a2 2 0 01-2 2H6a2 2 0 01-2-2v-5m16 0h-2.586a1 1 0 00-.707.293l-2.414 2.414a1 1 0 01-.707.293h-3.172a1 1 0 01-.707-.293l-2.414-2.414A1 1 0 006.586 13H4" />
+                        </svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-gray-900">Belum Ada Konten</h3>
+                    <p class="text-gray-500 mt-2">Pastikan sheet Anda sudah berisi baris data.</p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const API_URL = 'https://script.google.com/macros/s/AKfycbzrw07GlNl0c3vQj_E2MmVNcOoaWDsJxbrkq-N_1ml5_y_3hGUJAmd2bXIkNBkiLbSYQw/exec';
+
+        let masterData = {};
+        let currentSheet = '';
+        let config = {};
+
+        function handleLogoError() {
+            const logoImg = document.getElementById('webLogo');
+            const logoIcon = document.getElementById('logoIcon');
+            logoImg.classList.add('hidden');
+            logoIcon.classList.remove('hidden');
+            console.warn("Logo gagal dimuat, menggunakan fallback ikon.");
+        }
+
+        function toggleMobileMenu() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('mobileOverlay');
+            sidebar.classList.toggle('-translate-x-full');
+            overlay.classList.toggle('hidden');
+        }
+
+        async function fetchData() {
+            const loading = document.getElementById('loading');
+            const sidebarLoader = document.getElementById('sidebarLoader');
+            loading.style.display = 'flex';
+            if(sidebarLoader) sidebarLoader.style.display = 'block';
+            
+            try {
+                const response = await fetch(API_URL);
+                masterData = await response.json();
+                
+                if (masterData['Pengaturan']) {
+                    masterData['Pengaturan'].forEach(item => {
+                        config[item.nama] = item.nilai;
+                    });
+                    applySettings();
+                }
+
+                const allSheetNames = Object.keys(masterData).filter(name => name !== 'Pengaturan');
+                
+                if (allSheetNames.length > 0) {
+                    if (!currentSheet || !allSheetNames.includes(currentSheet)) {
+                        currentSheet = allSheetNames[0];
+                    }
+                    renderSidebar(allSheetNames);
+                    displaySheetData();
+                }
+                
+                loading.style.display = 'none';
+            } catch (error) {
+                console.error('Error:', error);
+                loading.innerHTML = `<div class="p-6 text-center"><p class="text-red-500 font-bold">Koneksi Gagal</p></div>`;
+            }
+        }
+
+        function applySettings() {
+            if (config.judul_web) document.getElementById('siteTitle').textContent = config.judul_web;
+            if (config.sub_judul) document.getElementById('siteSubTitle').textContent = config.sub_judul;
+            if (config.bg_url) document.getElementById('bodyBg').style.backgroundImage = `url('${config.bg_url}')`;
+            
+            if (config.logo_url && config.logo_url.trim() !== "") {
+                const logoImg = document.getElementById('webLogo');
+                const logoIcon = document.getElementById('logoIcon');
+                logoImg.src = config.logo_url;
+                logoImg.classList.remove('hidden');
+                logoIcon.classList.add('hidden');
+            }
+        }
+
+        function renderSidebar(names) {
+            const container = document.getElementById('sidebarMenu');
+            container.innerHTML = '';
+            names.forEach(name => {
+                const btn = document.createElement('button');
+                const isActive = name === currentSheet;
+                btn.className = `w-full flex items-center px-4 py-3 text-xs font-bold uppercase tracking-wider rounded-xl transition-all mb-1 ${
+                    isActive ? 'sidebar-item-active shadow-sm' : 'text-gray-500 hover:bg-white/60 hover:text-indigo-600'
+                }`;
+                btn.innerHTML = `<div class="w-2 h-2 rounded-full mr-3 ${isActive ? 'bg-indigo-600' : 'bg-gray-300'}"></div><span class="truncate">${name}</span>`;
+                btn.onclick = () => {
+                    currentSheet = name;
+                    displaySheetData();
+                    renderSidebar(names);
+                    if (window.innerWidth < 768) toggleMobileMenu();
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function displaySheetData() {
+            const grid = document.getElementById('dataGrid');
+            const title = document.getElementById('currentSheetTitle');
+            const stats = document.getElementById('dataStats');
+            const searchTerm = (document.getElementById('searchInput').value || document.getElementById('searchInputMobile').value || '').toLowerCase();
+            
+            title.textContent = currentSheet;
+            grid.innerHTML = '';
+            
+            const data = masterData[currentSheet] || [];
+            const filtered = data.filter(item => Object.values(item).join(' ').toLowerCase().includes(searchTerm));
+
+            stats.textContent = `Ditemukan ${filtered.length} tautan/materi di ${currentSheet}`;
+
+            if (filtered.length === 0) {
+                document.getElementById('emptyState').classList.remove('hidden');
+                return;
+            }
+
+            document.getElementById('emptyState').classList.add('hidden');
+            
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'bg-white/80 rounded-2xl border border-white/50 overflow-hidden card-hover flex flex-col group h-full shadow-sm';
+                
+                const imgUrl = item.gambar || item.image || item.thumb || 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&q=80&w=400';
+                const itemTitle = item.judul || item.title || item.name || 'Untitled';
+                const itemDesc = item.deskripsi || item.info || item.description || 'No description available.';
+                const itemLink = item.link || item.url || '#';
+
+                card.innerHTML = `
+                    <div class="relative h-44 overflow-hidden bg-gray-100">
+                        <img src="${imgUrl}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-1000" onerror="this.src='https://via.placeholder.com/400x225?text=Matematika+Nusantara'">
+                    </div>
+                    <div class="p-6 flex flex-col flex-grow">
+                        <div class="flex-grow">
+                            <h3 class="font-bold text-gray-900 mb-2 leading-tight group-hover:text-indigo-600 transition-colors line-clamp-2">${itemTitle}</h3>
+                            <p class="text-xs text-gray-500 line-clamp-3 leading-relaxed">${itemDesc}</p>
+                        </div>
+                        <div class="mt-6 pt-5 border-t border-gray-100">
+                            <a href="${itemLink}" target="_blank" class="flex items-center justify-between w-full text-[10px] font-black uppercase tracking-widest text-indigo-600 group/link">
+                                <span>Buka</span>
+                                <div class="p-1.5 bg-indigo-50 rounded-lg group-hover/link:bg-indigo-600 group-hover/link:text-white transition-all">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+                                    </svg>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        document.getElementById('searchInput').addEventListener('input', displaySheetData);
+        document.getElementById('searchInputMobile').addEventListener('input', displaySheetData);
+        window.onload = fetchData;
+    </script>
+</body>
+</html>
