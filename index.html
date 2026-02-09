@@ -38,6 +38,32 @@
 
     <div id="mobileOverlay" onclick="toggleMobileMenu()" class="fixed inset-0 bg-black/50 z-[60] hidden transition-opacity"></div>
 
+    <!-- Modal Login Database -->
+    <div id="loginModal" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
+            <div class="p-8 text-center">
+                <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 00-2 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                    </svg>
+                </div>
+                <h3 class="text-xl font-bold text-gray-900">Akses Database Terproteksi</h3>
+                <p class="text-sm text-gray-500 mt-2">Silakan masukkan kata sandi untuk mengelola data di Google Sheets.</p>
+                
+                <div class="mt-6">
+                    <input type="password" id="dbPassword" placeholder="Masukkan Password" 
+                        class="w-full px-5 py-3 rounded-xl border border-gray-200 focus:ring-2 focus:ring-indigo-500 outline-none transition-all text-center text-lg tracking-widest">
+                    <p id="errorMsg" class="text-red-500 text-xs mt-2 hidden">Kata sandi salah!</p>
+                </div>
+
+                <div class="flex gap-3 mt-8">
+                    <button onclick="closeLoginModal()" class="flex-1 px-4 py-3 bg-gray-100 text-gray-600 font-semibold rounded-xl hover:bg-gray-200 transition-all">Batal</button>
+                    <button onclick="validatePassword()" class="flex-1 px-4 py-3 bg-indigo-600 text-white font-semibold rounded-xl hover:bg-indigo-700 shadow-lg shadow-indigo-200 transition-all">Masuk</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Navbar -->
     <nav class="glass-morphism sticky top-0 z-50 border-b border-gray-200">
         <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8">
@@ -99,12 +125,25 @@
                         </svg>
                     </button>
                 </div>
-                <nav id="sidebarMenu" class="flex-1 overflow-y-auto p-3 space-y-1">
-                    <div id="sidebarLoader" class="animate-pulse space-y-3 p-2">
-                        <div class="h-10 bg-gray-200/50 rounded-lg"></div>
-                        <div class="h-10 bg-gray-200/50 rounded-lg"></div>
+                
+                <div class="flex flex-col flex-1">
+                    <nav id="sidebarMenu" class="flex-1 overflow-y-auto p-3 space-y-1">
+                        <div id="sidebarLoader" class="animate-pulse space-y-3 p-2">
+                            <div class="h-10 bg-gray-200/50 rounded-lg"></div>
+                            <div class="h-10 bg-gray-200/50 rounded-lg"></div>
+                        </div>
+                    </nav>
+
+                    <!-- Menu Database -->
+                    <div class="p-3 border-t border-gray-100 bg-white/20">
+                        <button onclick="openLoginModal()" class="w-full flex items-center px-4 py-3 text-xs font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 hover:bg-indigo-100 rounded-xl transition-all">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4" />
+                            </svg>
+                            Database
+                        </button>
                     </div>
-                </nav>
+                </div>
             </div>
         </aside>
 
@@ -152,10 +191,41 @@
 
     <script>
         const API_URL = 'https://script.google.com/macros/s/AKfycbzrw07GlNl0c3vQj_E2MmVNcOoaWDsJxbrkq-N_1ml5_y_3hGUJAmd2bXIkNBkiLbSYQw/exec';
+        // Tautan Spreadsheet Terbaru dari User
+        const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/18p2ohHDroUwuN73vYSJssJy1g6UqWiAqpyveMEnLAR0/edit?usp=sharing';
 
         let masterData = {};
         let currentSheet = '';
         let config = {};
+
+        // Fungsi Password Database
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.remove('hidden');
+            document.getElementById('dbPassword').value = '';
+            document.getElementById('errorMsg').classList.add('hidden');
+            document.getElementById('dbPassword').focus();
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.add('hidden');
+        }
+
+        function validatePassword() {
+            const pass = document.getElementById('dbPassword').value;
+            if (pass === 'wa1921am') {
+                window.open(SPREADSHEET_URL, '_blank', 'noopener,noreferrer');
+                closeLoginModal();
+            } else {
+                document.getElementById('errorMsg').classList.remove('hidden');
+            }
+        }
+
+        // Event listener untuk tekan 'Enter' di modal password
+        document.getElementById('dbPassword').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                validatePassword();
+            }
+        });
 
         function handleLogoError() {
             const logoImg = document.getElementById('webLogo');
@@ -279,7 +349,6 @@
                             <p class="text-xs text-gray-500 line-clamp-3 leading-relaxed">${itemDesc}</p>
                         </div>
                         <div class="mt-6 pt-5 border-t border-gray-100">
-                            <!-- Link Update: Added rel="noopener noreferrer" for mobile compatibility -->
                             <a href="${itemLink}" 
                                target="_blank" 
                                rel="noopener noreferrer"
